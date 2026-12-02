@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import type { ChatRequest } from './types'
 import { handleMessage } from './handleMessage'
 import { createThread, postReply } from '@/lib/teams/graph'
+import { sendThrottledTeamsAuthAlert } from '@/lib/teams/alert'
 
 export async function POST(request: Request) {
   try {
@@ -50,6 +51,8 @@ export async function POST(request: Request) {
         response.isLiveSupport = true
       } catch (err) {
         console.error('[Teams createThread error]', err)
+        const message = err instanceof Error ? err.message : String(err)
+        await sendThrottledTeamsAuthAlert(`A visitor asked for live support and the handoff failed: ${message.slice(0, 300)}`)
         // Fallback: show contact info instead of crashing
         response.reply = "I wasn't able to connect you to live support right now. Please call us directly at (212) 252-6900 or email CPINFO@AMERICAWORKS.COM."
         response.state = 'DONE'
