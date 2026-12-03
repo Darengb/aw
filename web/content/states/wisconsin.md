@@ -14,7 +14,7 @@ primaryCtaUrl: https://access.wisconsin.gov
 highlights:
   - value: W-2
     label: Wisconsin Works provider in Milwaukee County
-  - value: '3'
+  - value: '4'
     label: Offices across Milwaukee County, walk-ins welcome
   - value: Free
     label: No cost to the families we serve
@@ -27,7 +27,7 @@ announcementUrl: /wisconsin/offices
 applyInstructions: >-
   To apply for W-2 and other benefits in Wisconsin, use ACCESS at
   [access.wisconsin.gov](https://access.wisconsin.gov).
-chatContactOffice: 34-milwaukee-northern
+chatContactOffice: 27-milwaukee
 ---
 ### Whole family
 

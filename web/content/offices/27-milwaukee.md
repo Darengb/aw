@@ -1,5 +1,5 @@
 ---
-title: "Milwaukee Office"
+title: "Milwaukee Main Office"
 address: "310 West Wisconsin Avenue 3rd Floor"
 city: "Milwaukee"
 state: "Wisconsin"
