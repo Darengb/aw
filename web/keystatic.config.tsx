@@ -215,6 +215,8 @@ export default config({
             { label: 'Training', value: 'training' },
             { label: 'Networking', value: 'networking' },
             { label: 'Announcement', value: 'announcement' },
+            { label: 'Hiring event', value: 'hiring' },
+            { label: 'Other', value: 'other' },
           ],
           defaultValue: 'workshop',
         }),
