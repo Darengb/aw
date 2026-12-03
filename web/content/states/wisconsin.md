@@ -9,8 +9,11 @@ heroText: >-
   household, including child care, housing, transportation and well-being, and
   we help you find work that lasts.
 heroImage: /images/photoshoot/DSC2753.jpg
-primaryCtaLabel: Apply through ACCESS
-primaryCtaUrl: https://access.wisconsin.gov
+primaryCtaLabel: Get started
+primaryCtaUrl: /wisconsin/apply
+clientPortalLabel: Log in to ACCESS
+clientPortalUrl: https://access.wisconsin.gov
+clientPortalNote: "Already working with us? Check your benefits or upload documents:"
 highlights:
   - value: W-2
     label: Wisconsin Works provider in Milwaukee County
@@ -25,8 +28,7 @@ announcement: >-
   South and West regions of Milwaukee County.
 announcementUrl: /wisconsin/offices
 applyInstructions: >-
-  To apply for W-2 and other benefits in Wisconsin, use ACCESS at
-  [access.wisconsin.gov](https://access.wisconsin.gov).
+  Our team can walk you through the W-2 application step by step.
 chatContactOffice: 27-milwaukee
 ---
 ### Whole family

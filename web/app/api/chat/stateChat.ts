@@ -4,7 +4,6 @@
 // gives the state's main office details instead of live support.
 import OpenAI from 'openai'
 import type { ChatMemory, ChatMessage, ChatResponse, ChatState, ButtonOption } from './types'
-import { SIGNUP_FORM_URL } from './types'
 import type { StateSection, StateFaq } from '@/utils/state-content-shared'
 import type { OfficeLocation } from '@/utils/content-shared'
 
@@ -152,7 +151,7 @@ export async function handleStateMessage(
       return reply(
         'STATE_HELP',
         memory,
-        `Great! ${howToApply}\n\nWant our team to reach out to you? [Fill out this short form](${SIGNUP_FORM_URL}).\n\nDo you have any questions?`,
+        `Great! ${howToApply}\n\n[Fill out this short form](/${ctx.section.slug}/apply) and a member of our team will contact you.\n\nDo you have any questions?`,
         'text'
       )
     }

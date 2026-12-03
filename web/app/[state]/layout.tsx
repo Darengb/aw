@@ -24,6 +24,8 @@ export default async function StateLayout({ children, params }: {
         section={{ slug: section.slug, name: section.name, code: section.code, legalName: section.legalName }}
         applyUrl={section.primaryCtaUrl}
         applyLabel={section.primaryCtaLabel}
+        portalUrl={section.clientPortalUrl}
+        portalLabel={section.clientPortalLabel}
       />
       <AnnouncementBar text={section.announcement} url={section.announcementUrl} />
       {children}

@@ -64,6 +64,14 @@ export default async function StateHome({ params }: Props) {
                 <span>Visit an office</span>
               </Link>
             </div>
+            {section.clientPortalUrl && (
+              <p className="mt-6 mb-0 text-[0.9375rem] text-white/75">
+                {section.clientPortalNote && <>{section.clientPortalNote} </>}
+                <a href={section.clientPortalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-white underline underline-offset-4 hover:text-white/85">
+                  {section.clientPortalLabel || 'Client login'} <ArrowUpRight size={15} aria-hidden /><span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </p>
+            )}
           </div>
           {section.highlights.length > 0 && (
             <dl className="grid grid-cols-2 gap-3 m-0">

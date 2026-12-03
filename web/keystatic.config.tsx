@@ -57,6 +57,9 @@ export default config({
         heroImage: fields.text({ label: 'Homepage photo path', description: 'A photo under /images, e.g. /images/photoshoot/DSC2753.jpg' }),
         primaryCtaLabel: fields.text({ label: 'Main button text', defaultValue: 'Get started' }),
         primaryCtaUrl: fields.text({ label: 'Main button link', defaultValue: '/jobseekers-form' }),
+        clientPortalLabel: fields.text({ label: 'Client portal link text', description: 'Optional link for current clients, e.g. Log in to ACCESS. Shows in the menu bar and under the homepage buttons.' }),
+        clientPortalUrl: fields.text({ label: 'Client portal link', description: 'e.g. https://access.wisconsin.gov' }),
+        clientPortalNote: fields.text({ label: 'Client portal note', description: 'Optional short line on the homepage, e.g. Check your benefits or upload documents.' }),
         highlights: fields.array(
           fields.object({
             value: fields.text({ label: 'Number or short fact', description: 'e.g. 5 or Free' }),

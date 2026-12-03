@@ -14,6 +14,9 @@ export interface StateSection {
   heroImage: string
   primaryCtaLabel: string
   primaryCtaUrl: string
+  clientPortalLabel: string
+  clientPortalUrl: string
+  clientPortalNote: string
   highlights: { value: string; label: string }[]
   announcement: string
   announcementUrl: string
