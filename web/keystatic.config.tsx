@@ -65,7 +65,7 @@ export default config({
             value: fields.text({ label: 'Number or short fact', description: 'e.g. 5 or Free' }),
             label: fields.text({ label: 'What it means' }),
           }),
-          { label: 'Homepage highlights', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }
+          { label: 'Homepage highlights', description: 'Up to 4. Keep each label to a few words.', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }
         ),
         announcement: fields.text({ label: 'Announcement banner', description: 'Optional. Shows at the top of every page in this state section. Leave empty to hide.', multiline: true }),
         announcementUrl: fields.text({ label: 'Announcement link', description: 'Optional' }),

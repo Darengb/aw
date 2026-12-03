@@ -1,8 +1,13 @@
+'use client'
+
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Megaphone, ArrowRight } from 'lucide-react'
 
-export default function AnnouncementBar({ text, url }: { text: string; url?: string }) {
-  if (!text?.trim()) return null
+// Hidden on the state homepage, which shows the announcement inside its hero.
+export default function AnnouncementBar({ text, url, homePath }: { text: string; url?: string; homePath?: string }) {
+  const pathname = usePathname()
+  if (!text?.trim() || pathname === homePath) return null
   const body = (
     <span className="inline-flex items-start gap-3">
       <Megaphone className="w-4 h-4 mt-0.5 shrink-0 text-aw-red" aria-hidden />

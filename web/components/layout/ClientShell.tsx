@@ -31,7 +31,9 @@ export default function ClientShell({ children, stateSections = [] }: { children
   const isEditor = pathname === '/keystatic' || pathname.startsWith('/keystatic/')
   const theme = routeThemes[pathname] || 'red'
   // State sections use the solid nav; their sub-nav sits right under it.
-  const hasHero = !noHeroPages.includes(pathname) && !stateSection
+  // The state homepage has an image hero under the nav; other state pages don't.
+  const isStateHome = !!stateSection && pathname === `/${stateSection.slug}`
+  const hasHero = !noHeroPages.includes(pathname) && (!stateSection || isStateHome)
   const barRef = useRef<HTMLDivElement>(null)
 
   // Scroll progress bar via ref + direct DOM (no re-renders)

@@ -1,11 +1,12 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, FileText, Briefcase, CalendarDays, MapPin, Phone, Clock } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Megaphone, FileText, Briefcase, CalendarDays, MapPin, Phone, Clock } from 'lucide-react'
 import { iconMap } from '@/lib/icons'
 import {
   getStateSection, getStateFaqs, getStateServices, getStateJobs, getStateEvents, getStateOffices, getStateDocuments,
 } from '@/utils/state-content'
 import { isJobOpen } from '@/utils/state-content-shared'
 import RichText from '@/components/state/RichText'
+import MetricCard from '@/components/home/MetricCard'
 import StateFaqList from '@/components/state/StateFaqList'
 import OpenJobsCount from '@/components/state/OpenJobsCount'
 import { stateMetadata } from './state-meta'
@@ -32,7 +33,7 @@ export default async function StateHome({ params }: Props) {
   const jobDates = jobs.map((j) => j.closingDate)
 
   const quickLinks = [
-    { href: `${base}/documents`, icon: FileText, title: 'Forms and documents', text: docCount ? `${docCount} forms to download` : 'Forms to download', },
+    { href: `${base}/documents`, icon: FileText, title: 'Forms and documents', text: docCount ? `${docCount} ${docCount === 1 ? 'form' : 'forms'} to download` : 'Forms to download', },
     { href: `${base}/jobs`, icon: Briefcase, title: 'Job openings', text: null },
     { href: `${base}/events`, icon: CalendarDays, title: 'Events and news', text: events.length ? `${events.length} posted` : 'Updates from our team' },
     { href: `${base}/offices`, icon: MapPin, title: 'Offices', text: offices.length === 1 ? `${offices[0].city}` : `${offices.length} locations` },
@@ -41,11 +42,22 @@ export default async function StateHome({ params }: Props) {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gray-950 text-white isolate">
+      {/* Pulled up under the fixed nav (80px) and the sub-nav (54px). */}
+      <section data-nav-hero className="relative -mt-[134px] overflow-hidden bg-gray-950 text-white isolate">
         <img src={section.heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-55" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/60 to-black/20" />
-        <div className="max-w-container mx-auto px-8 pt-20 pb-16 md:pt-28 md:pb-24 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-12 lg:gap-20 items-end">
+        <div className="absolute inset-x-0 top-0 h-56 -z-10 bg-gradient-to-b from-black/60 to-transparent" />
+        <div className="max-w-container mx-auto px-8 pt-[calc(134px+3.5rem)] pb-16 md:pt-[calc(134px+5rem)] md:pb-24 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-12 lg:gap-20 items-end">
           <div>
+            {section.announcement && (
+              <a
+                href={section.announcementUrl || undefined}
+                className="mb-8 inline-flex max-w-2xl items-start gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm leading-snug text-white/90 no-underline backdrop-blur-md transition-colors hover:bg-white/15"
+              >
+                <Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-white" aria-hidden />
+                <span>{section.announcement}</span>
+              </a>
+            )}
             {section.heroEyebrow && (
               <div className="font-mono text-xs uppercase tracking-[0.15em] text-white/75 mb-6">// {section.heroEyebrow}</div>
             )}
@@ -74,17 +86,11 @@ export default async function StateHome({ params }: Props) {
             )}
           </div>
           {section.highlights.length > 0 && (
-            <dl className="grid grid-cols-2 gap-3 m-0">
+            <aside aria-label="At a glance" className="dashboard-grid grid grid-cols-2 gap-4">
               {section.highlights.map((h, i) => (
-                <div key={i} className="rounded border border-white/15 bg-white/[0.07] backdrop-blur-md p-5">
-                  <dt className="sr-only">{h.label}</dt>
-                  <dd className="m-0">
-                    <div className="font-mono text-3xl md:text-4xl font-semibold tracking-tight text-white">{h.value}</div>
-                    <div className="mt-2 text-[0.8125rem] leading-snug text-white/75">{h.label}</div>
-                  </dd>
-                </div>
+                <MetricCard key={i} value={h.value} label={h.label} />
               ))}
-            </dl>
+            </aside>
           )}
         </div>
       </section>

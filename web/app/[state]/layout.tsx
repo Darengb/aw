@@ -27,7 +27,7 @@ export default async function StateLayout({ children, params }: {
         portalUrl={section.clientPortalUrl}
         portalLabel={section.clientPortalLabel}
       />
-      <AnnouncementBar text={section.announcement} url={section.announcementUrl} />
+      <AnnouncementBar text={section.announcement} url={section.announcementUrl} homePath={`/${section.slug}`} />
       {children}
     </div>
   )

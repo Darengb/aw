@@ -16,13 +16,13 @@ clientPortalUrl: https://access.wisconsin.gov
 clientPortalNote: "Already working with us? Check your benefits or upload documents:"
 highlights:
   - value: W-2
-    label: Wisconsin Works provider in Milwaukee County
+    label: Provider in Milwaukee County
   - value: '4'
-    label: Offices across Milwaukee County, walk-ins welcome
+    label: Offices, walk-ins welcome
   - value: Free
-    label: No cost to the families we serve
+    label: No cost to families
   - value: 40+
-    label: Years helping people into lasting jobs
+    label: Years of service
 announcement: >-
   In 2027 America Works of Wisconsin begins serving families in the North,
   South and West regions of Milwaukee County.
