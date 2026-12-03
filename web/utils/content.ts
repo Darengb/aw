@@ -8,6 +8,17 @@ export { parseEventContent } from './content-shared'
 
 const contentDir = path.join(process.cwd(), 'content')
 
+// Keystatic writes YAML without quotes, so a ZIP can parse as a number and a
+// date as a Date. Normalize front-matter values back to strings.
+function str(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  return String(value)
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December']
+
 // Load all news articles from markdown files
 export function getNewsArticles() {
   const dir = path.join(contentDir, 'news')
@@ -35,23 +46,25 @@ export function getOffices({ includeDirectoryOnly = false } = {}) {
 
   return files.flatMap(file => {
     const raw = fs.readFileSync(path.join(dir, file), 'utf-8')
-    const { attributes } = fm<Record<string, unknown>>(raw)
+    const { attributes, body } = fm<Record<string, unknown>>(raw)
     if (attributes.directoryOnly === true && !includeDirectoryOnly) return []
     const slug = file.replace('.md', '')
     return [{
-      title: attributes.title as string,
-      address: attributes.address as string,
-      city: attributes.city as string,
-      state: attributes.state as string,
-      stateCode: attributes.stateCode as string,
-      zip: attributes.zip as string,
-      phone: (attributes.phone as string) || '',
-      fax: (attributes.fax as string) || '',
-      email: (attributes.email as string) || 'info@americaworks.com',
-      hours: (attributes.hours as string) || '',
-      notes: (attributes.notes as string) || '',
+      title: str(attributes.title),
+      address: str(attributes.address),
+      city: str(attributes.city),
+      state: str(attributes.state),
+      stateCode: str(attributes.stateCode),
+      zip: str(attributes.zip),
+      phone: str(attributes.phone),
+      fax: str(attributes.fax),
+      email: str(attributes.email) || 'info@americaworks.com',
+      hours: str(attributes.hours),
+      notes: str(attributes.notes),
       lat: attributes.lat as number,
       lng: attributes.lng as number,
+      // Directions, parking or bus routes (Markdown body)
+      details: body.trim(),
       slug,
     }]
   })
@@ -66,18 +79,23 @@ export function getEvents() {
     const raw = fs.readFileSync(path.join(dir, file), 'utf-8')
     const { attributes, body } = fm<Record<string, unknown>>(raw)
     const slug = file.replace('.md', '')
+    const date = str(attributes.date)
+    const [y, m, d] = date.split('-')
     return {
-      title: attributes.title as string,
-      type: attributes.type as string,
-      category: attributes.category as string,
+      title: str(attributes.title),
+      type: str(attributes.type),
+      category: str(attributes.category),
       featured: (attributes.featured as boolean) || false,
-      date: attributes.date as string,
-      month: attributes.month as string,
-      day: attributes.day as string,
-      year: attributes.year as string,
-      time: attributes.time as string,
-      location: attributes.location as string,
-      description: attributes.description as string,
+      date,
+      // Older files store month/day/year; Keystatic entries only store date.
+      month: str(attributes.month) || (m ? MONTHS[Number(m) - 1] : ''),
+      day: str(attributes.day) || (d ? String(Number(d)) : ''),
+      year: str(attributes.year) || y || '',
+      time: str(attributes.time),
+      location: str(attributes.location),
+      description: str(attributes.description),
+      // Slug of a state section (e.g. wisconsin); empty for national events.
+      state: str(attributes.state),
       content: body.trim(),
       slug,
     }

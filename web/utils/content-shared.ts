@@ -21,6 +21,7 @@ export interface EventItem {
   time: string;
   location: string;
   description: string;
+  state: string;
   content: string;
   slug: string;
 }
@@ -39,6 +40,7 @@ export interface OfficeLocation {
   notes: string;
   lat: number;
   lng: number;
+  details?: string;
   slug: string;
 }
 
