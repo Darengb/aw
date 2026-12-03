@@ -4,4 +4,4 @@ state: wisconsin
 showOnSite: true
 order: 15
 ---
-Yes. Come in any time during office hours to meet your case manager, turn in documents, or ask a question. No appointment needed.
+Yes. Come in any time during office hours to meet your case manager, turn in documents, or ask a question. No appointment is needed.
