@@ -2,6 +2,7 @@ import { redis } from './redis'
 
 const TENANT_ID = process.env.TEAMS_TENANT_ID!
 const CLIENT_ID = process.env.TEAMS_CLIENT_ID!
+const CLIENT_SECRET = process.env.TEAMS_CLIENT_SECRET!
 
 const TOKEN_URL = `https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0/token`
 
@@ -31,6 +32,11 @@ export async function getAccessToken(): Promise<string> {
   const body = new URLSearchParams({
     grant_type: 'refresh_token',
     client_id: CLIENT_ID,
+    // The app is registered as a confidential (Web) client, so Microsoft
+    // rejects refresh requests that omit the client secret. The login
+    // callback already sends it; the refresh must too, or the stored token
+    // is never rotated and expires after 90 days of inactivity.
+    client_secret: CLIENT_SECRET,
     scope: 'https://graph.microsoft.com/.default offline_access',
     refresh_token: refreshToken,
   })

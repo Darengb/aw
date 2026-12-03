@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { redis } from '@/lib/teams/redis'
 import { getAccessToken } from '@/lib/teams/auth'
+import { sendTeamsAuthAlert } from '@/lib/teams/alert'
 
 export async function GET(request: Request) {
   const auth = request.headers.get('authorization')
@@ -20,6 +21,7 @@ export async function GET(request: Request) {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     console.error('[Teams refresh cron error]', err)
+    await sendTeamsAuthAlert(`The weekly token refresh failed: ${message.slice(0, 300)}`)
     return NextResponse.json({ ok: false, error: message }, { status: 500 })
   }
 }
