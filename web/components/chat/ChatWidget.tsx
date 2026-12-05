@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { MessageCircle, X, RotateCcw } from 'lucide-react'
 import type { ChatState, ChatMemory, InputType, ButtonOption, FormField } from '@/app/api/chat/types'
+import type { StateSectionRef } from '@/utils/state-content-shared'
 import ChatMessage from './ChatMessage'
 import ChatInput from './ChatInput'
 
@@ -28,6 +29,29 @@ const INITIAL_BUTTONS: ButtonOption[] = [
   { label: 'Not sure', value: 'not_sure' },
 ]
 
+const NATIONAL_GREETING = 'Hi! I am here to help you. Before we start, I have a quick question: **Have you ever received services from America Works?**'
+
+// Opening menu when chat is opened inside a state section. Mirrors
+// STATE_START_BUTTONS / stateGreeting in app/api/chat/stateChat.ts.
+const STATE_BUTTONS: ButtonOption[] = [
+  { label: 'I want to sign up for services', value: 'sign_up' },
+  { label: 'I have a question', value: 'question' },
+  { label: "I'm a current participant", value: 'participant' },
+  { label: 'Talk to a person', value: 'talk_to_person' },
+]
+
+function initialChat(section?: StateSectionRef | null) {
+  if (section) {
+    const org = section.legalName || `America Works ${section.name}`
+    return {
+      chatState: 'STATE_START' as ChatState,
+      text: `Hi! I'm the ${org} assistant. What brings you here today?`,
+      buttons: STATE_BUTTONS,
+    }
+  }
+  return { chatState: 'ASK_SERVED_BEFORE' as ChatState, text: NATIONAL_GREETING, buttons: INITIAL_BUTTONS }
+}
+
 function getPlaceholder(chatState: ChatState, memory?: ChatMemory): string {
   if (chatState === 'ASK_STATE') return 'Type your state (e.g. New York)...'
   if (chatState === 'LIVE_SUPPORT') return 'Type a message to the support team...'
@@ -39,27 +63,43 @@ function getPlaceholder(chatState: ChatState, memory?: ChatMemory): string {
   return 'Type your message...'
 }
 
-export default function ChatWidget() {
+export default function ChatWidget({ stateSection = null }: { stateSection?: StateSectionRef | null }) {
+  const initial = initialChat(stateSection)
+  // Each state section keeps its own conversation, separate from the national one.
+  const storageKey = stateSection ? `${STORAGE_KEY}:${stateSection.slug}` : STORAGE_KEY
   const [isOpen, setIsOpen] = useState(false)
-  const [chatState, setChatState] = useState<ChatState>('ASK_SERVED_BEFORE')
+  const [chatState, setChatState] = useState<ChatState>(initial.chatState)
   const [memory, setMemory] = useState<ChatMemory>({})
-  const [messages, setMessages] = useState<Message[]>([
-    { role: 'bot', text: 'Hi! I am here to help you. Before we start, I have a quick question: **Have you ever received services from America Works?**' },
-  ])
+  const [messages, setMessages] = useState<Message[]>([{ role: 'bot', text: initial.text }])
   const [currentInputType, setCurrentInputType] = useState<InputType>('buttons')
-  const [currentButtons, setCurrentButtons] = useState<ButtonOption[] | undefined>(INITIAL_BUTTONS)
+  const [currentButtons, setCurrentButtons] = useState<ButtonOption[] | undefined>(initial.buttons)
   const [currentFormFields, setCurrentFormFields] = useState<FormField[] | undefined>()
   const [offerConnect, setOfferConnect] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [hydrated, setHydrated] = useState(false)
+  // Which storage key the current state was restored from. Saving waits until
+  // it matches, so switching sections never writes one chat under another key.
+  const [hydratedFor, setHydratedFor] = useState<string | null>(null)
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const lastPollTimeRef = useRef<string>(new Date().toISOString())
 
-  // Restore from sessionStorage on mount
+  const resetChat = useCallback(() => {
+    const start = initialChat(stateSection)
+    setChatState(start.chatState)
+    setMemory({})
+    setMessages([{ role: 'bot', text: start.text }])
+    setCurrentInputType('buttons')
+    setCurrentButtons(start.buttons)
+    setCurrentFormFields(undefined)
+    setOfferConnect(false)
+  }, [stateSection])
+
+  // Restore from sessionStorage on mount, and again when moving between the
+  // national site and a state section (each has its own saved conversation).
   useEffect(() => {
+    resetChat()
     try {
-      const saved = sessionStorage.getItem(STORAGE_KEY)
+      const saved = sessionStorage.getItem(storageKey)
       if (saved) {
         const data: PersistedChat = JSON.parse(saved)
         setChatState(data.chatState)
@@ -72,12 +112,15 @@ export default function ChatWidget() {
     } catch {
       // Ignore parse errors
     }
-    setHydrated(true)
-  }, [])
+    setHydratedFor(storageKey)
+    // storageKey already changes whenever the section changes; listing
+    // resetChat too would reset the chat on every parent re-render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey])
 
   // Persist to sessionStorage on state change
   useEffect(() => {
-    if (!hydrated) return
+    if (hydratedFor !== storageKey) return
     try {
       const data: PersistedChat = {
         chatState,
@@ -87,11 +130,11 @@ export default function ChatWidget() {
         currentButtons,
         currentFormFields,
       }
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+      sessionStorage.setItem(storageKey, JSON.stringify(data))
     } catch {
       // Ignore storage errors
     }
-  }, [hydrated, chatState, memory, messages, currentInputType, currentButtons, currentFormFields])
+  }, [hydratedFor, storageKey, chatState, memory, messages, currentInputType, currentButtons, currentFormFields])
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -172,7 +215,7 @@ export default function ChatWidget() {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ state: chatState, memory, userText, messages }),
+          body: JSON.stringify({ state: chatState, memory, userText, messages, stateSection: stateSection?.slug }),
         })
 
         const data = await res.json()
@@ -211,10 +254,10 @@ export default function ChatWidget() {
         setIsLoading(false)
       }
     },
-    [chatState, memory, currentButtons, messages]
+    [chatState, memory, currentButtons, messages, stateSection]
   )
 
-  if (!hydrated) return null
+  if (hydratedFor !== storageKey) return null
 
   // Collapsed launcher
   if (!isOpen) {
@@ -240,22 +283,14 @@ export default function ChatWidget() {
       <div className="chat-header">
         <button
           className="chat-header-clear"
-          onClick={() => {
-            setChatState('ASK_SERVED_BEFORE')
-            setMemory({})
-            setMessages([{ role: 'bot', text: 'Hi! I am here to help you. Before we start, I have a quick question: **Have you ever received services from America Works?**' }])
-            setCurrentInputType('buttons')
-            setCurrentButtons(INITIAL_BUTTONS)
-            setCurrentFormFields(undefined)
-            setOfferConnect(false)
-          }}
+          onClick={resetChat}
           aria-label="Clear chat"
           title="Clear chat"
         >
           <RotateCcw size={16} />
           <span>Clear</span>
         </button>
-        <span className="chat-header-title">America Works</span>
+        <span className="chat-header-title">{stateSection ? `America Works ${stateSection.name}` : 'America Works'}</span>
         <button
           className="chat-header-close"
           onClick={() => setIsOpen(false)}

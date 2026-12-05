@@ -1358,3 +1358,35 @@
   }
 }
 
+
+/* ============================================
+   STATE SECTIONS: CMS rich text
+   ============================================ */
+.state-prose { font-size: 1.0625rem; line-height: 1.7; }
+.state-prose > :first-child { margin-top: 0; }
+.state-prose > :last-child { margin-bottom: 0; }
+.state-prose p { margin: 0 0 1em; }
+.state-prose h2, .state-prose h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--black);
+  line-height: 1.25;
+  margin: 1.6em 0 0.5em;
+}
+.state-prose h2 { font-size: 1.875rem; }
+.state-prose h3 { font-size: 1.5rem; }
+.state-prose ul, .state-prose ol { margin: 0 0 1em; padding-left: 1.25em; }
+.state-prose ul { list-style: disc; }
+.state-prose ol { list-style: decimal; }
+.state-prose li { margin: 0.3em 0; }
+.state-prose a { color: var(--aw-blue); text-decoration: underline; text-underline-offset: 2px; }
+.state-prose a:hover { color: var(--aw-blue-dark); }
+.state-prose strong { color: var(--gray-900); }
+/* "How we serve": each heading sits beside its paragraph, one row per value. */
+.state-prose--grid h3 { margin-top: 0; }
+.state-prose--grid h3, .state-prose--grid p { padding-top: 1.5rem; border-top: 1px solid var(--gray-200); }
+.state-prose--grid p { margin-bottom: 2rem; padding-top: 0.5rem; border-top: 0; }
+@media (min-width: 768px) {
+  .state-prose--grid > article { display: grid; grid-template-columns: minmax(12rem, 0.8fr) 1.6fr; column-gap: 2.5rem; }
+  .state-prose--grid p { padding-top: 1.5rem; border-top: 1px solid var(--gray-200); margin-bottom: 1.5rem; }
+}

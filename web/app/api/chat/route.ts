@@ -3,8 +3,18 @@ import type { ChatRequest } from './types'
 import { handleMessage } from './handleMessage'
 import { createThread, postReply } from '@/lib/teams/graph'
 import { sendThrottledTeamsAuthAlert } from '@/lib/teams/alert'
+import { handleStateMessage, contactText, type StateChatContext } from './stateChat'
+import { getStateSection, getStateFaqs, getStateOffices } from '@/utils/state-content'
+
+async function loadStateContext(slug: unknown): Promise<StateChatContext | null> {
+  if (typeof slug !== 'string' || !slug) return null
+  const section = await getStateSection(slug)
+  if (!section) return null
+  return { section, faqs: await getStateFaqs(slug), offices: getStateOffices(section.code) }
+}
 
 export async function POST(request: Request) {
+  let stateCtx: StateChatContext | null = null
   try {
     const body = (await request.json()) as ChatRequest
     const { state, memory, userText, messages } = body
@@ -14,6 +24,12 @@ export async function POST(request: Request) {
         { error: 'Invalid request: state and userText required' },
         { status: 400 }
       )
+    }
+
+    // Chat opened inside a state section: FAQ-first answers, no live support.
+    stateCtx = await loadStateContext(body.stateSection)
+    if (stateCtx) {
+      return NextResponse.json(await handleStateMessage(stateCtx, state, memory ?? {}, userText, messages ?? []))
     }
 
     // If already in LIVE_SUPPORT and user is typing (not starting over),
@@ -63,6 +79,15 @@ export async function POST(request: Request) {
     return NextResponse.json(response)
   } catch (error) {
     console.error('[chat API error]', error)
+
+    if (stateCtx) {
+      return NextResponse.json({
+        state: 'STATE_HELP',
+        memory: { state: stateCtx.section.code },
+        reply: `I'm having trouble right now. Please try again in a moment.\n\n${contactText(stateCtx)}`,
+        inputType: 'text',
+      })
+    }
 
     return NextResponse.json({
       state: 'DONE',

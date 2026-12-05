@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Instrument_Serif, Inter, JetBrains_Mono, Crimson_Text } from 'next/font/google'
 import ClientShell from '@/components/layout/ClientShell'
+import { getStateSections } from '@/utils/state-content'
 import '@/styles/globals.css'
 import '@/styles/animations.css'
 import '@/styles/components.css'
@@ -36,11 +37,12 @@ export const metadata: Metadata = {
   icons: { icon: '/images/aw-logo-favicon.png' },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const stateSections = (await getStateSections()).map(({ slug, name, code, legalName }) => ({ slug, name, code, legalName }))
   return (
     <html lang="en" className={`${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable} ${crimsonText.variable}`}>
       <body>
-        <ClientShell>{children}</ClientShell>
+        <ClientShell stateSections={stateSections}>{children}</ClientShell>
       </body>
     </html>
   )

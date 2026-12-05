@@ -16,6 +16,9 @@ export type ChatState =
   | 'AFTER_HOURS_QUESTION'
   | 'LIVE_SUPPORT'
   | 'DONE'
+  // State-section flow (chat opened from e.g. /wisconsin)
+  | 'STATE_START'
+  | 'STATE_HELP'
 
 export type InputType = 'buttons' | 'text' | 'form' | 'multi-select' | 'none'
 
@@ -44,6 +47,8 @@ export interface ChatRequest {
   memory: ChatMemory
   userText: string
   messages?: ChatMessage[]
+  // Slug of the state section the chat was opened from, e.g. 'wisconsin'
+  stateSection?: string
 }
 
 export interface ChatResponse {
