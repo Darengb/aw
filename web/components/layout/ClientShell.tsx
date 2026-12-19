@@ -49,9 +49,12 @@ export default function ClientShell({ children, stateSections = [] }: { children
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Scroll to top on route change
+  // Scroll to top on route change, or to the #section the link points at
   useEffect(() => {
-    window.scrollTo(0, 0)
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    const target = id ? document.getElementById(id) : null
+    if (target) target.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo(0, 0)
   }, [pathname])
 
   // Global IntersectionObserver for scroll-triggered visibility

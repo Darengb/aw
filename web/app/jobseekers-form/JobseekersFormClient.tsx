@@ -30,7 +30,9 @@ const situationOptions = [
   'Other',
 ];
 
-function JobseekersFormContent({ offices, section }: { offices: OfficeRef[]; section?: FormSection | null }) {
+// helpOnly: the state's How to apply page sits above, so the form is a request
+// for help rather than the way to apply.
+function JobseekersFormContent({ offices, section, helpOnly = false }: { offices: OfficeRef[]; section?: FormSection | null; helpOnly?: boolean }) {
   const searchParams = useSearchParams();
   const from = searchParams.get('from');
   const source = section ? [`${section.slug}-site`, from].filter(Boolean).join(', ') : from;
@@ -139,9 +141,20 @@ function JobseekersFormContent({ offices, section }: { offices: OfficeRef[]; sec
   }
 
   return (
-    <div className={`${top} pb-24 bg-white min-h-screen`}>
+    <div className={`${top} pb-24 bg-white ${helpOnly ? '' : 'min-h-screen'}`}>
       <div className="max-w-2xl mx-auto px-8">
         {/* Header */}
+        {helpOnly ? (
+          <div className="mb-12">
+            <div className="font-mono text-xs uppercase tracking-[0.15em] text-gray-500 mb-4">{'// '}Get help applying</div>
+            <h2 className="font-display text-3xl md:text-4xl font-normal leading-tight tracking-tight text-black mb-4">
+              Want us to <span className="italic">contact you?</span>
+            </h2>
+            <p className="text-lg text-gray-600 leading-relaxed">
+              Fill out this form and a member of our team will contact you to answer your questions and help you apply, at no cost to you.
+            </p>
+          </div>
+        ) : (
         <div className="mb-12">
           <div className="font-mono text-xs uppercase tracking-[0.15em] text-gray-500 mb-4">// {section ? `Get started in ${section.name}` : 'Get Started'}</div>
           <h1 className="font-display text-3xl md:text-4xl font-normal leading-tight tracking-tight text-black mb-4">
@@ -153,6 +166,7 @@ function JobseekersFormContent({ offices, section }: { offices: OfficeRef[]; sec
               : 'Fill out the form below and a career specialist will contact you to discuss your goals and how we can help, at no cost to you.'}
           </p>
         </div>
+        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -320,10 +334,10 @@ function JobseekersFormContent({ offices, section }: { offices: OfficeRef[]; sec
   );
 }
 
-export default function JobseekersFormClient({ offices, section = null }: { offices: OfficeRef[]; section?: FormSection | null }) {
+export default function JobseekersFormClient({ offices, section = null, helpOnly = false }: { offices: OfficeRef[]; section?: FormSection | null; helpOnly?: boolean }) {
   return (
     <Suspense fallback={<div className={`${section ? 'pt-12 md:pt-16' : 'pt-32'} pb-24 bg-white min-h-screen`} />}>
-      <JobseekersFormContent offices={offices} section={section} />
+      <JobseekersFormContent offices={offices} section={section} helpOnly={helpOnly} />
     </Suspense>
   );
 }

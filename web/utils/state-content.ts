@@ -56,7 +56,10 @@ export const getStateSections = cache(async (): Promise<StateSection[]> => {
       highlights: entry.highlights.map(h => ({ value: h.value, label: h.label })),
       announcement: entry.announcement,
       announcementUrl: entry.announcementUrl,
+      applyOnlineLabel: entry.applyOnlineLabel,
+      applyOnlineUrl: entry.applyOnlineUrl,
       applyInstructions: entry.applyInstructions,
+      applyInstructionsRich: entry.applyInstructions ? toTree(Markdoc.parse(entry.applyInstructions)) : null,
       chatContactOffice: entry.chatContactOffice,
       about: toTree(about.node),
     }

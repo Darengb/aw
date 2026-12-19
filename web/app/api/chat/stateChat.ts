@@ -91,6 +91,7 @@ HOW TO ANSWER:
 4. Never guess about program rules or eligibility. Say what the visitor may be able to get and how to confirm it.
 5. If the question is about the visitor's own case (a payment, a notice, a decision, an appointment), do not guess or list possible reasons. Say in one or two sentences that staff can look it up, and use the contact signal.
 6. Assume the visitor lives near the offices listed below unless they say otherwise; do not ask where they live just to pick an office.
+7. If the visitor wants to apply or sign up for services, follow HOW TO APPLY below and keep its links. Send them to the online application first, then tell them how to get help. If they cannot apply online, tell them our staff will help them apply.
 
 You give information only. You cannot see anyone's case, change appointments, decide eligibility or take applications. There is no live chat with staff here.
 
@@ -100,8 +101,13 @@ SAFETY: If someone may be in danger or thinking about suicide, give 988 (call or
 
 STYLE: Write at a 6th-grade reading level. Use short sentences and simple words. Be direct and tell the person what to do next. Ask at most one short question when you need more detail. Keep answers short; people read on phones.
 
+FORMAT: The chat window shows plain text, **bold** and links. Write every link as [text](url) so it can be clicked, for example [access.wisconsin.gov](https://access.wisconsin.gov); never write a bare or bold URL. Do not use headings. For a list, start lines with "- ".
+
 FAQS:
 ${faqBlock(faqs) || '(none yet)'}
+
+HOW TO APPLY:
+${section.applyInstructions || '(not set; offer to have our team help)'}
 
 OFFICES:
 ${officeBlock(offices) || '(none listed)'}`
@@ -147,13 +153,11 @@ export async function handleStateMessage(
 
   if (state === 'STATE_START') {
     if (val === 'sign_up') {
-      const howToApply = ctx.section.applyInstructions || 'Our team can help you get started.'
-      return reply(
-        'STATE_HELP',
-        memory,
-        `Great! ${howToApply}\n\n[Fill out this short form](/${ctx.section.slug}/apply) and a member of our team will contact you.\n\nDo you have any questions?`,
-        'text'
-      )
+      // The state's How to apply text (CMS) leads; without it, fall back to
+      // the America Works contact form.
+      const howToApply = ctx.section.applyInstructions
+        || `Our team can help you get started.\n\n[Fill out this short form](/${ctx.section.slug}/apply) and a member of our team will contact you.`
+      return reply('STATE_HELP', memory, `Great! ${howToApply}\n\nDo you have any questions?`, 'text')
     }
     if (val === 'question') return reply('STATE_HELP', memory, 'Sure. What would you like to know?', 'text')
     if (val === 'participant') {

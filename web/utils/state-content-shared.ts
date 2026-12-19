@@ -20,7 +20,10 @@ export interface StateSection {
   highlights: { value: string; label: string }[]
   announcement: string
   announcementUrl: string
+  applyOnlineLabel: string
+  applyOnlineUrl: string
   applyInstructions: string
+  applyInstructionsRich: RichText
   chatContactOffice: string
   about: RichText
 }
