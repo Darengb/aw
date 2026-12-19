@@ -28,7 +28,10 @@ export default async function StateHome({ params }: Props) {
   const base = `/${section.slug}`
   const siteFaqs = faqs.filter((f) => f.showOnSite)
   const docCount = groups.reduce((n, g) => n + g.documents.length, 0)
-  const mainOffice = offices.find((o) => o.slug === section.chatContactOffice) ?? offices[0]
+  // With no designated main office, the contact band lists every office and
+  // takes the phone and hours from the first (Wisconsin offices share them).
+  const designatedOffice = offices.find((o) => o.slug === section.chatContactOffice)
+  const mainOffice = designatedOffice ?? offices[0]
   // Build-time count; OpenJobsCount re-checks closing dates in the browser.
   const jobDates = jobs.map((j) => j.closingDate)
 
@@ -182,7 +185,15 @@ export default async function StateHome({ params }: Props) {
             <div>
               <div className="font-mono text-xs uppercase tracking-[0.15em] text-white/60 mb-4">// Visit or call</div>
               <h2 className="font-display text-4xl md:text-5xl font-normal leading-tight tracking-tight mb-4">We&rsquo;re here to help.</h2>
-              <p className="text-white/70 text-lg m-0">{mainOffice.address}, {mainOffice.city}, {mainOffice.stateCode} {mainOffice.zip}</p>
+              {designatedOffice || offices.length === 1 ? (
+                <p className="text-white/70 text-lg m-0">{mainOffice.address}, {mainOffice.city}, {mainOffice.stateCode} {mainOffice.zip}</p>
+              ) : (
+                <ul className="m-0 p-0 list-none flex flex-col gap-2 text-white/70 text-lg">
+                  {offices.map((o) => (
+                    <li key={o.slug}><span className="text-white">{o.title.replace(/ Office$/, '')}:</span> {o.address}, {o.city}</li>
+                  ))}
+                </ul>
+              )}
             </div>
             <div className="flex flex-col gap-4">
               <a href={`tel:${mainOffice.phone.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-3 text-2xl font-semibold text-white no-underline hover:text-white/80">
